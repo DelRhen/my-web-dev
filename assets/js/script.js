@@ -2,15 +2,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const nav = document.getElementById('mainNav');
   if (nav) {
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 40) {
-        nav.style.padding = '6px 0';
-        nav.style.boxShadow = '0 2px 14px rgba(0,0,0,0.12)';
-      } else {
-        nav.style.padding = '';
-        nav.style.boxShadow = '';
-      }
-    });
+    const updateNavScroll = () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    };
+    updateNavScroll();
+    window.addEventListener('scroll', updateNavScroll);
   }
 
   const navLinks = document.querySelectorAll('#navMenu .nav-link');
