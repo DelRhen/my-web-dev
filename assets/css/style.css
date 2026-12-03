@@ -301,18 +301,42 @@ body.dark #mainNav.scrolled {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: 1.75rem;
+  gap: 1.5rem;
   perspective: 1200px;
   align-items: stretch;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1199.98px) {
+  .projects-grid {
+    gap: 1.25rem;
+  }
+
+  .project-card-inner {
+    padding: 1.35rem;
+  }
+
+  .project-card-title {
+    font-size: 1.12rem;
+  }
+}
+
+@media (max-width: 991.98px) {
   .projects-grid {
     grid-template-columns: 1fr;
     grid-auto-rows: auto;
     gap: 1.5rem;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .project-card-inner {
+    padding: 1.6rem;
+  }
+
+  .project-card-title {
+    font-size: 1.25rem;
   }
 }
 
