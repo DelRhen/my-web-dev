@@ -229,7 +229,7 @@ const MapStrategies = (() => {
         steps: [
           { stepNumber: 1, title: "STEP 01 — SECURE C MOUND", description: "Clear C Mound with recon dart or flash to deny early defender aggression.", callout: "C Mound" },
           { stepNumber: 2, title: "STEP 02 — SMOKE CT ROTATION & WATERFALL", description: "Drop smokes on CT connector and Waterfall back-site to isolate the point.", callout: "C Site" },
-          { stepNumber: 3, title: "STEP 04 — PLANT ON C FRONT", description: "Plant on front edge where team can defend from C Mound and Main.", callout: "C Site" }
+          { stepNumber: 3, title: "STEP 03 — PLANT ON C FRONT", description: "Plant on front edge where team can defend from C Mound and Main.", callout: "C Site" }
         ],
         recommendedAgents: [
           { name: "Fade", role: "Initiator", ability: "Haunt", explanation: "Throws eye atop C Mound to reveal all defenders holding site boxes." },
@@ -361,14 +361,6 @@ const MapStrategies = (() => {
         return curatedDatabase[mapName];
       }
       return generateDynamicStrategies(map);
-    },
-
-    /**
-     * Get single strategy by ID
-     */
-    getStrategyById(map, strategyId) {
-      const all = this.getStrategiesForMap(map);
-      return all.find(s => s.id === strategyId) || null;
     }
   };
 })();

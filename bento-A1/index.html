@@ -70,6 +70,8 @@
       text-align: center;
       transform-style: preserve-3d;
       will-change: transform;
+      opacity: 0;
+      transform: translateY(30px);
     }
 
     .bento-card:hover {
@@ -129,21 +131,6 @@
       pointer-events: none;
     }
 
-    .bento-card .bento-label {
-      font-size: 1.2rem;
-      letter-spacing: 1.5px;
-      font-weight: 700;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-    }
-
-    .bento-card .bento-sub {
-      font-size: 0.88rem;
-      color: #dddddd;
-      font-weight: 400;
-      margin-top: 6px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-    }
-
     @media (max-width: 768px) {
       body {
         padding: 1rem 0;
@@ -154,11 +141,6 @@
         height: auto !important;
         padding: 1.5rem 1rem;
       }
-    }
-
-    .bento-card {
-      opacity: 0;
-      transform: translateY(30px);
     }
 
     .bento-card.revealed {
@@ -201,16 +183,12 @@
           <img src="../assets/img/card1.jpg" alt="card 1" class="bento-bg-img" loading="lazy" />
           <div class="bento-overlay"></div>
           <div class="bento-vignette"></div>
-          <div class="bento-content">
-          </div>
         </div>
 
         <div class="bento-card" style="height: 220px;">
           <img src="../assets/img/omen2.jfif" alt="Omen2" class="bento-bg-img" loading="lazy" />
           <div class="bento-overlay"></div>
           <div class="bento-vignette"></div>
-          <div class="bento-content">
-          </div>
         </div>
 
         <div class="row g-3">
@@ -218,18 +196,14 @@
             <div class="bento-card" style="height: 220px;">
               <img src="../assets/img/immortal.jfif" alt="Immo" class="bento-bg-img" loading="lazy" />
               <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-              <div class="bento-content">
-              </div>
+              <div class="bento-vignette"></div>
             </div>
           </div>
           <div class="col-6">
             <div class="bento-card" style="height: 220px;">
               <img src="../assets/img/omen.gif" alt="Live Feed" class="bento-bg-img" loading="lazy" />
               <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-              <div class="bento-content">
-              </div>
+              <div class="bento-vignette"></div>
             </div>
           </div>
         </div>
@@ -243,18 +217,14 @@
                 <div class="bento-card" style="height: 220px;">
                   <img src="../assets/img/bloodstrike.gif" alt="Bloodstrike" class="bento-bg-img" loading="lazy" />
                   <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-                  <div class="bento-content">
-                  </div>
+                  <div class="bento-vignette"></div>
                 </div>
               </div>
               <div class="col-6">
                 <div class="bento-card" style="height: 220px;">
                   <img src="../assets/img/card3.jpg" alt="card 5" class="bento-bg-img" loading="lazy" />
                   <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-                  <div class="bento-content">
-                  </div>
+                  <div class="bento-vignette"></div>
                 </div>
               </div>
             </div>
@@ -265,9 +235,7 @@
                   <img src="../assets/img/rhendel.jfif" alt="Rhendel" class="bento-bg-img" loading="lazy"
                     style="transform: scale(1); object-position: center 70%;" />
                   <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-                  <div class="bento-content">
-                  </div>
+                  <div class="bento-vignette"></div>
                 </div>
               </div>
             </div>
@@ -277,9 +245,7 @@
             <div class="bento-card h-100" style="min-height: 300px;">
               <img src="../assets/img/neon.gif" alt="Card 7" class="bento-bg-img" loading="lazy" />
               <div class="bento-overlay"></div>
-          <div class="bento-vignette"></div>
-              <div class="bento-content">
-              </div>
+              <div class="bento-vignette"></div>
             </div>
           </div>
         </div>
@@ -292,8 +258,6 @@
           <img src="../assets/img/card2.jfif" alt="Card 2" class="bento-bg-img" loading="lazy" />
           <div class="bento-overlay"></div>
           <div class="bento-vignette"></div>
-          <div class="bento-content">
-          </div>
         </div>
       </div>
       <div class="col-12 col-md-4">
@@ -301,8 +265,6 @@
           <img src="../assets/img/omen3.jfif" alt="Omen" class="bento-bg-img" loading="lazy" />
           <div class="bento-overlay"></div>
           <div class="bento-vignette"></div>
-          <div class="bento-content">
-          </div>
         </div>
       </div>
       <div class="col-12 col-md-4">
@@ -310,8 +272,6 @@
           <img src="../assets/img/card11.jfif" alt="Card 11" class="bento-bg-img" loading="lazy" />
           <div class="bento-overlay"></div>
           <div class="bento-vignette"></div>
-          <div class="bento-content">
-          </div>
         </div>
       </div>
     </div>
@@ -336,7 +296,7 @@
         if (document.fullscreenElement) {
           fsToggleBtn.innerHTML = '<i class="bi bi-fullscreen-exit me-1"></i> Exit Fullscreen';
         } else {
-          fsToggleBtn.innerHTML = '<i class="bi bi-arrows-fullscreen me-1"></i> Fullscreen Mode';
+          fsToggleBtn.innerHTML = '<i class="bi bi-arrows-fullscreen me-1"></i> Fullscreen';
         }
       });
     }
@@ -422,7 +382,7 @@
 
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry, i) => {
+          entries.forEach((entry) => {
             if (entry.isIntersecting) {
               const index = Array.from(cards).indexOf(entry.target);
               entry.target.style.transitionDelay = `${index * 80}ms`;

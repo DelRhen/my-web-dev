@@ -27,10 +27,6 @@
     min-width: 42px;
   }
 
-  .archive-offcanvas {
-    width: min(320px, 85vw);
-  }
-
   .hero-section {
     min-height: auto;
     padding: 3rem 0 2rem;
@@ -107,12 +103,6 @@
 
   .navbar-toggler {
     padding: 0.35rem 0.55rem;
-    min-height: 38px;
-    min-width: 42px;
-  }
-
-  .archive-offcanvas {
-    width: min(300px, 85vw);
   }
 
   .archive-offcanvas .nav-link {

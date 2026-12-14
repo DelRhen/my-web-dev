@@ -4,308 +4,115 @@
  */
 const Api = (() => {
   const BASE_URL = 'https://valorant-api.com/v1';
-  let cachedAgents = null;
-  let cachePromise = null;
-  let cachedMaps = null;
-  let mapsCachePromise = null;
+  const listCache = {};
+  const listPromises = {};
 
-  // Cosmetic Collection caches
-  let cachedPlayerCards = null;
-  let playerCardsPromise = null;
-  let cachedSprays = null;
-  let spraysPromise = null;
-  let cachedWeapons = null;
-  let weaponsPromise = null;
-  let cachedBuddies = null;
-  let buddiesPromise = null;
+  const sortByName = (items) =>
+    items.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
+
+  const fetchCachedList = async (key, endpoint, label, transformFn = (items) => items, forceRefresh = false) => {
+    if (!forceRefresh && listCache[key]) {
+      return { success: true, data: listCache[key] };
+    }
+    if (!forceRefresh && listPromises[key]) {
+      return listPromises[key];
+    }
+
+    listPromises[key] = (async () => {
+      try {
+        const res = await fetch(`${BASE_URL}${endpoint}`);
+        if (!res.ok) {
+          throw new Error(`API returned status ${res.status}`);
+        }
+        const json = await res.json();
+        if (!json || !Array.isArray(json.data)) {
+          throw new Error(`Malformed ${label} response`);
+        }
+        const sorted = sortByName(transformFn(json.data));
+        listCache[key] = sorted;
+        return { success: true, data: sorted };
+      } catch (err) {
+        console.error(`Failed to fetch ${label}:`, err);
+        return { success: false, error: err.message };
+      } finally {
+        listPromises[key] = null;
+      }
+    })();
+
+    return listPromises[key];
+  };
+
+  const fetchCachedByUuid = async (listKey, endpoint, uuid, label) => {
+    if (!uuid) return { success: false, error: 'No UUID provided' };
+
+    const cachedList = listCache[listKey];
+    if (cachedList) {
+      const found = cachedList.find(item => item.uuid.toLowerCase() === uuid.toLowerCase());
+      if (found) return { success: true, data: found };
+    }
+
+    try {
+      const res = await fetch(`${BASE_URL}${endpoint}/${uuid}`);
+      if (!res.ok) {
+        if (res.status === 404) {
+          return { success: false, notFound: true, error: `${label} not found` };
+        }
+        throw new Error(`API returned status ${res.status}`);
+      }
+      const json = await res.json();
+      if (json && json.data) {
+        return { success: true, data: json.data };
+      }
+      throw new Error(`${label} data missing in response`);
+    } catch (err) {
+      console.error(`Failed to fetch ${label.toLowerCase()} ${uuid}:`, err);
+      return { success: false, error: err.message };
+    }
+  };
 
   return {
-    /**
-     * Fetch all playable agents
-     * GET /agents?isPlayableCharacter=true
-     */
-    async getPlayableAgents(forceRefresh = false) {
-      if (!forceRefresh && cachedAgents) {
-        return { success: true, data: cachedAgents };
-      }
-
-      if (!forceRefresh && cachePromise) {
-        return cachePromise;
-      }
-
-      cachePromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/agents?isPlayableCharacter=true`);
-          if (!res.ok) {
-            throw new Error(`API returned status ${res.status}`);
-          }
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            // Sort by displayName alphabetically by default
-            const sorted = json.data.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedAgents = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed API response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch agents:', err);
-          return { success: false, error: err.message };
-        } finally {
-          cachePromise = null;
-        }
-      })();
-
-      return cachePromise;
+    getPlayableAgents(forceRefresh = false) {
+      return fetchCachedList('agents', '/agents?isPlayableCharacter=true', 'agents', undefined, forceRefresh);
     },
 
-    /**
-     * Fetch a single agent by UUID
-     * GET /agents/{uuid}
-     */
-    async getAgentByUuid(uuid) {
-      if (!uuid) return { success: false, error: 'No UUID provided' };
-
-      // Check if already in cache
-      if (cachedAgents) {
-        const found = cachedAgents.find(a => a.uuid.toLowerCase() === uuid.toLowerCase());
-        if (found) return { success: true, data: found };
-      }
-
-      try {
-        const res = await fetch(`${BASE_URL}/agents/${uuid}`);
-        if (!res.ok) {
-          if (res.status === 404) {
-            return { success: false, notFound: true, error: 'Agent not found' };
-          }
-          throw new Error(`API returned status ${res.status}`);
-        }
-        const json = await res.json();
-        if (json && json.data) {
-          return { success: true, data: json.data };
-        } else {
-          throw new Error('Agent data missing in response');
-        }
-      } catch (err) {
-        console.error(`Failed to fetch agent ${uuid}:`, err);
-        return { success: false, error: err.message };
-      }
+    getAgentByUuid(uuid) {
+      return fetchCachedByUuid('agents', '/agents', uuid, 'Agent');
     },
 
-    /**
-     * Fetch all maps
-     * GET /maps
-     */
-    async getMaps(forceRefresh = false) {
-      if (!forceRefresh && cachedMaps) {
-        return { success: true, data: cachedMaps };
-      }
-
-      if (!forceRefresh && mapsCachePromise) {
-        return mapsCachePromise;
-      }
-
-      mapsCachePromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/maps`);
-          if (!res.ok) {
-            throw new Error(`API returned status ${res.status}`);
-          }
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            // Filter out maps without splash or test duplicates, prioritize playable competitive & active maps
-            // Sort alphabetically by default
-            const sorted = json.data.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedMaps = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed API response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch maps:', err);
-          return { success: false, error: err.message };
-        } finally {
-          mapsCachePromise = null;
-        }
-      })();
-
-      return mapsCachePromise;
+    getMaps(forceRefresh = false) {
+      return fetchCachedList('maps', '/maps', 'maps', undefined, forceRefresh);
     },
 
-    /**
-     * Fetch a single map by UUID
-     * GET /maps/{uuid}
-     */
-    async getMapByUuid(uuid) {
-      if (!uuid) return { success: false, error: 'No UUID provided' };
-
-      // Check if already in cache
-      if (cachedMaps) {
-        const found = cachedMaps.find(m => m.uuid.toLowerCase() === uuid.toLowerCase());
-        if (found) return { success: true, data: found };
-      }
-
-      try {
-        const res = await fetch(`${BASE_URL}/maps/${uuid}`);
-        if (!res.ok) {
-          if (res.status === 404) {
-            return { success: false, notFound: true, error: 'Map not found' };
-          }
-          throw new Error(`API returned status ${res.status}`);
-        }
-        const json = await res.json();
-        if (json && json.data) {
-          return { success: true, data: json.data };
-        } else {
-          throw new Error('Map data missing in response');
-        }
-      } catch (err) {
-        console.error(`Failed to fetch map ${uuid}:`, err);
-        return { success: false, error: err.message };
-      }
+    getMapByUuid(uuid) {
+      return fetchCachedByUuid('maps', '/maps', uuid, 'Map');
     },
 
-    /**
-     * Fetch all player cards
-     * GET /playercards
-     */
-    async getPlayerCards(forceRefresh = false) {
-      if (!forceRefresh && cachedPlayerCards) {
-        return { success: true, data: cachedPlayerCards };
-      }
-      if (!forceRefresh && playerCardsPromise) {
-        return playerCardsPromise;
-      }
-
-      playerCardsPromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/playercards`);
-          if (!res.ok) throw new Error(`API returned status ${res.status}`);
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            const sorted = json.data.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedPlayerCards = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed player cards response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch player cards:', err);
-          return { success: false, error: err.message };
-        } finally {
-          playerCardsPromise = null;
-        }
-      })();
-
-      return playerCardsPromise;
+    getPlayerCards(forceRefresh = false) {
+      return fetchCachedList('playerCards', '/playercards', 'player cards', undefined, forceRefresh);
     },
 
-    /**
-     * Fetch all sprays
-     * GET /sprays
-     */
-    async getSprays(forceRefresh = false) {
-      if (!forceRefresh && cachedSprays) {
-        return { success: true, data: cachedSprays };
-      }
-      if (!forceRefresh && spraysPromise) {
-        return spraysPromise;
-      }
-
-      spraysPromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/sprays`);
-          if (!res.ok) throw new Error(`API returned status ${res.status}`);
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            // Filter out null sprays (test items)
-            const valid = json.data.filter(s => !s.isNullSpray && (s.fullTransparentIcon || s.displayIcon));
-            const sorted = valid.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedSprays = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed sprays response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch sprays:', err);
-          return { success: false, error: err.message };
-        } finally {
-          spraysPromise = null;
-        }
-      })();
-
-      return spraysPromise;
+    getSprays(forceRefresh = false) {
+      return fetchCachedList(
+        'sprays',
+        '/sprays',
+        'sprays',
+        (items) => items.filter(s => !s.isNullSpray && (s.fullTransparentIcon || s.displayIcon)),
+        forceRefresh
+      );
     },
 
-    /**
-     * Fetch all weapons and their skins
-     * GET /weapons
-     */
-    async getWeapons(forceRefresh = false) {
-      if (!forceRefresh && cachedWeapons) {
-        return { success: true, data: cachedWeapons };
-      }
-      if (!forceRefresh && weaponsPromise) {
-        return weaponsPromise;
-      }
-
-      weaponsPromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/weapons`);
-          if (!res.ok) throw new Error(`API returned status ${res.status}`);
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            const sorted = json.data.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedWeapons = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed weapons response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch weapons:', err);
-          return { success: false, error: err.message };
-        } finally {
-          weaponsPromise = null;
-        }
-      })();
-
-      return weaponsPromise;
+    getWeapons(forceRefresh = false) {
+      return fetchCachedList('weapons', '/weapons', 'weapons', undefined, forceRefresh);
     },
 
-    /**
-     * Fetch all gun buddies
-     * GET /buddies
-     */
-    async getBuddies(forceRefresh = false) {
-      if (!forceRefresh && cachedBuddies) {
-        return { success: true, data: cachedBuddies };
-      }
-      if (!forceRefresh && buddiesPromise) {
-        return buddiesPromise;
-      }
-
-      buddiesPromise = (async () => {
-        try {
-          const res = await fetch(`${BASE_URL}/buddies`);
-          if (!res.ok) throw new Error(`API returned status ${res.status}`);
-          const json = await res.json();
-          if (json && Array.isArray(json.data)) {
-            const valid = json.data.filter(b => b.displayIcon);
-            const sorted = valid.sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
-            cachedBuddies = sorted;
-            return { success: true, data: sorted };
-          } else {
-            throw new Error('Malformed buddies response');
-          }
-        } catch (err) {
-          console.error('Failed to fetch buddies:', err);
-          return { success: false, error: err.message };
-        } finally {
-          buddiesPromise = null;
-        }
-      })();
-
-      return buddiesPromise;
+    getBuddies(forceRefresh = false) {
+      return fetchCachedList(
+        'buddies',
+        '/buddies',
+        'buddies',
+        (items) => items.filter(b => b.displayIcon),
+        forceRefresh
+      );
     },
 
     /**

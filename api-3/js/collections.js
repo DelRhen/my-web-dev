@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (paginationContainer) paginationContainer.style.display = 'none';
       galleryGrid.innerHTML = `
         <div class="col-12 text-center py-5">
-          <div class="empty-state-box p-5 border border-archive rounded-3 bg-archive-card text-center">
+          <div class="p-5 border border-archive rounded-3 bg-archive-card text-center">
             <i class="bi bi-search display-3 text-archive-muted mb-3 d-block"></i>
             <h3 class="font-heading fs-2 text-white mb-2">NO ITEMS FOUND</h3>
             <p class="text-archive-secondary mb-4">No cosmetic items match your current search or active filters.</p>
@@ -623,12 +623,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const col = document.createElement('div');
 
     // Layout column size depending on category
-    if (item.type === 'card') {
-      col.className = 'col-6 col-sm-4 col-md-3 col-lg-3 col-xl-custom mb-3';
-    } else if (item.type === 'skin') {
+    if (item.type === 'skin') {
       col.className = 'col-12 col-sm-6 col-md-6 col-lg-4 col-xl-3 mb-3';
     } else {
-      col.className = 'col-6 col-sm-4 col-md-3 col-lg-3 col-xl-custom mb-3';
+      col.className = 'col-6 col-sm-4 col-md-3 col-lg-3 mb-3';
     }
 
     let typeBadgeClass = 'badge-card';
@@ -659,7 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
                alt="${Components.escapeHtml(item.displayName)}" 
                loading="lazy" 
                class="collection-img img-fluid"
-               onerror="this.src='assets/img/placeholder-ability.svg'">
+               onerror="this.src='${Components.PLACEHOLDER_ABILITY}'">
         </div>
 
         <!-- Card Details -->
@@ -836,18 +834,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (galleryError) {
       galleryError.style.display = show ? 'block' : 'none';
       if (show) {
-        galleryError.innerHTML = `
-          <div class="empty-state-box p-5 border border-archive rounded-3 bg-archive-card text-center">
-            <i class="bi bi-exclamation-triangle-fill display-3 text-archive-red mb-3 d-block"></i>
-            <h3 class="font-heading fs-2 text-white mb-2">FAILED TO LOAD COLLECTIONS</h3>
-            <p class="text-archive-secondary mb-4">${Components.escapeHtml(message || 'Unable to connect to the VALORANT API.')}</p>
-            <button class="btn btn-archive-primary" id="retryCollectionsBtn">Try Again</button>
-          </div>
-        `;
-        const retry = document.getElementById('retryCollectionsBtn');
-        if (retry) {
-          retry.addEventListener('click', () => loadData());
-        }
+        galleryError.innerHTML = '';
+        galleryError.appendChild(
+          Components.renderErrorState(
+            message || 'Unable to connect to the VALORANT API.',
+            () => loadData(),
+            'FAILED TO LOAD COLLECTIONS'
+          )
+        );
       }
     }
   }

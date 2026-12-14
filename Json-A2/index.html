@@ -786,39 +786,6 @@
     let searchQuery = "";
     let currentSort = "default";
 
-    const AGENT_IMAGES = {
-      "astra": "img/astra.jfif",
-      "breach": "img/breach.jfif",
-      "brimstone": "img/brimstone.jfif",
-      "chamber": "img/chamber.jpg",
-      "clove": "img/clove.jfif",
-      "cypher": "img/cypher.jfif",
-      "deadlock": "img/deadlock.jpeg",
-      "fade": "img/fade.jpg",
-      "gekko": "img/gekko.jfif",
-      "harbor": "img/harbor.jfif",
-      "iso": "img/iso.jfif",
-      "jett": "img/jett.jpg",
-      "kay/o": "img/kayo.jfif",
-      "kayo": "img/kayo.jfif",
-      "killjoy": "img/killjoy.jfif",
-      "miks": "img/miks.jpg",
-      "neon": "img/neon.jpg",
-      "omen": "img/omen.jpeg",
-      "phoenix": "img/phoenix.jfif",
-      "raze": "img/raze.jfif",
-      "reyna": "img/reyna.jpeg",
-      "sage": "img/sage.jfif",
-      "skye": "img/skye.jfif",
-      "sova": "img/sova.jfif",
-      "tejo": "img/tejo.jfif",
-      "veto": "img/veto.jfif",
-      "viper": "img/viper.jpg",
-      "vyse": "img/vyse.jfif",
-      "waylay": "img/waylay.jfif",
-      "yoru": "img/yoru.jfif"
-    };
-
     const agentsGrid = document.getElementById('agentsGrid');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -831,6 +798,21 @@
     const modalContextDesc = document.getElementById('modalContextDesc');
     const modalBannerWrap = document.getElementById('modalBannerWrap');
     const modalBannerImg = document.getElementById('modalBannerImg');
+
+    function getAgentImage(agent) {
+      const key = (agent.name || "").toLowerCase().trim();
+      const fallback = EXACT_VAL_JSON.agents.find(a => a.name.toLowerCase() === key);
+      return (agent.cardImage || agent.image || agent.avatar || agent.picture || (fallback && fallback.cardImage) || "").trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function parsePickRate(str) {
       if (!str) return 0;
@@ -904,42 +886,36 @@
         card.className = 'agent-card';
         card.setAttribute('tabindex', '0');
 
-        const defaultImg = AGENT_IMAGES[(agent.name || "").toLowerCase().trim()] || "";
-        const cardImg = (agent.cardImage || agent.image || agent.avatar || agent.picture || defaultImg).trim();
+        const cardImg = getAgentImage(agent);
         const hasCardImg = cardImg !== "";
-        const agentName = agent.name || "Agent";
-        const agentRole = agent.role || "Specialist";
-        const nat = agent.nationality || "Unknown";
-        const pick = agent.pick_percentage ? `Pick: ${agent.pick_percentage}` : "";
+        const agentName = escapeHtml(agent.name || "Agent");
+        const agentRole = escapeHtml(agent.role || "Specialist");
+        const nat = escapeHtml(agent.nationality || "Unknown");
+        const pick = agent.pick_percentage ? `Pick: ${escapeHtml(agent.pick_percentage)}` : "";
+        const quote = escapeHtml(agent.quote || "Ready.");
 
         card.innerHTML = `
-          <!-- Left: Calling Card Banner Artwork -->
           <div class="card-banner-art">
-            ${hasCardImg ? `<img src="${cardImg}" alt="${agentName}" class="card-image-display active" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
-            
+            ${hasCardImg ? `<img src="${escapeHtml(cardImg)}" alt="${agentName}" class="card-image-display active" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />` : ''}
             <div class="banner-fallback" style="${hasCardImg ? 'display: none;' : ''}">
               <div class="banner-initial">${agentName.charAt(0)}</div>
               <div class="banner-label">CALLING CARD</div>
             </div>
           </div>
 
-          <!-- Right: Card Information Content -->
           <div class="card-content">
-            <!-- Top: Neutral Role & Arial Pick Rate -->
             <div class="card-meta-row">
               <span class="card-role-chip">${agentRole}</span>
               <span class="card-pick-chip">${pick}</span>
             </div>
 
-            <!-- Middle: Identity (Bigger font for Name & Nationality) -->
             <div class="card-identity-row">
               <h2 class="agent-name">${agentName}</h2>
               <span class="agent-nat">${nat}</span>
             </div>
 
-            <!-- Bottom: Full-Width Quote (Quote button removed) -->
             <div class="card-quote-row">
-              <span class="agent-quote-preview">"${agent.quote || 'Ready.'}"</span>
+              <span class="agent-quote-preview">"${quote}"</span>
             </div>
           </div>
         `;
@@ -964,8 +940,7 @@
       modalAgentLabel.textContent = `${agent.name || 'Agent'} · ${agent.role || 'Specialist'}`;
       modalContextDesc.textContent = `${agent.nationality ? `Origin: ${agent.nationality}  ·  ` : ''}${agent.pick_percentage ? `Pick Rate: ${agent.pick_percentage}` : ''}`;
 
-      const defaultImg = AGENT_IMAGES[(agent.name || "").toLowerCase().trim()] || "";
-      const cardImg = (agent.cardImage || agent.image || agent.avatar || agent.picture || defaultImg).trim();
+      const cardImg = getAgentImage(agent);
       if (cardImg) {
         modalBannerImg.src = cardImg;
         modalBannerImg.alt = agent.name || 'Agent';

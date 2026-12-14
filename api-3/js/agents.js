@@ -90,22 +90,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       agentsGrid.innerHTML = '';
       if (emptyStateContainer) {
         emptyStateContainer.innerHTML = '';
-        const emptyBox = document.createElement('div');
-        emptyBox.className = 'state-box my-5';
-        emptyBox.innerHTML = `
-          <div class="state-icon text-archive-muted">
-            <i class="bi bi-search"></i>
-          </div>
-          <h3 class="mb-2">NO AGENTS FOUND</h3>
-          <p class="text-archive-secondary mb-4">We couldn't find any agents matching your search. Try another name or clear your filters.</p>
-          <button class="btn btn-archive-primary" id="resetSearchBtn">
-            <i class="bi bi-x-circle"></i> CLEAR SEARCH
-          </button>
-        `;
-        emptyBox.querySelector('#resetSearchBtn').addEventListener('click', () => {
-          resetAllFilters();
-        });
-        emptyStateContainer.appendChild(emptyBox);
+        emptyStateContainer.appendChild(
+          Components.renderEmptyState(
+            'NO AGENTS FOUND',
+            "We couldn't find any agents matching your search. Try another name or clear your filters.",
+            'CLEAR SEARCH',
+            null,
+            { iconClass: 'bi-search', extraClass: 'my-5', onAction: resetAllFilters }
+          )
+        );
         emptyStateContainer.style.display = 'block';
       }
       return;

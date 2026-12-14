@@ -48,7 +48,7 @@ const Components = (() => {
   /**
    * Show a Bootstrap Toast notification
    */
-  const showToast = (message, title = 'VALORANT ARCHIVE', isError = false) => {
+  const showToast = (message, title = 'VALORANT ARCHIVE') => {
     let container = document.getElementById('archive-toast-container');
     if (!container) {
       container = document.createElement('div');
@@ -57,10 +57,8 @@ const Components = (() => {
       document.body.appendChild(container);
     }
 
-    const toastId = 'toast-' + Math.random().toString(36).substring(2, 9);
     const toastEl = document.createElement('div');
     toastEl.className = 'toast archive-toast align-items-center show';
-    toastEl.id = toastId;
     toastEl.setAttribute('role', 'alert');
     toastEl.setAttribute('aria-live', 'assertive');
     toastEl.setAttribute('aria-atomic', 'true');
@@ -96,8 +94,22 @@ const Components = (() => {
   };
 
   /**
-   * Create an agent card element
+   * Bind click + Enter/Space keyboard activation to a card element
    */
+  const bindCardActivation = (element, onActivate, ignoreSelector) => {
+    element.addEventListener('click', (e) => {
+      if (ignoreSelector && e.target.closest(ignoreSelector)) return;
+      onActivate(e);
+    });
+
+    element.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (ignoreSelector && e.target.closest(ignoreSelector)) return;
+        e.preventDefault();
+        onActivate(e);
+      }
+    });
+  };
   const createAgentCard = (agent) => {
     const col = document.createElement('div');
     col.className = 'col';
@@ -147,22 +159,9 @@ const Components = (() => {
     const favBtn = col.querySelector('.agent-card-fav-btn');
 
     // Card navigation
-    const navigateToProfile = () => {
+    bindCardActivation(card, () => {
       window.location.href = `agent.html?uuid=${agent.uuid}`;
-    };
-
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.agent-card-fav-btn')) return;
-      navigateToProfile();
-    });
-
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (e.target.closest('.agent-card-fav-btn')) return;
-        e.preventDefault();
-        navigateToProfile();
-      }
-    });
+    }, '.agent-card-fav-btn');
 
     // Favorite toggle button
     favBtn.addEventListener('click', (e) => {
@@ -213,14 +212,14 @@ const Components = (() => {
   /**
    * Render Error state with retry callback
    */
-  const renderErrorState = (message, onRetry) => {
+  const renderErrorState = (message, onRetry, heading = 'UNABLE TO LOAD AGENTS') => {
     const box = document.createElement('div');
     box.className = 'state-box';
     box.innerHTML = `
       <div class="state-icon text-archive-red">
         <i class="bi bi-exclamation-triangle"></i>
       </div>
-      <h3 class="mb-2">UNABLE TO LOAD AGENTS</h3>
+      <h3 class="mb-2">${escapeHtml(heading)}</h3>
       <p class="text-archive-secondary mb-4">${escapeHtml(message || 'The agent archive could not retrieve the latest information. Please check your connection and try again.')}</p>
       <button class="btn btn-archive-primary btn-retry">
         <i class="bi bi-arrow-clockwise"></i> RETRY
@@ -236,12 +235,13 @@ const Components = (() => {
   /**
    * Render Empty state
    */
-  const renderEmptyState = (title, message, buttonText, buttonHref) => {
+  const renderEmptyState = (title, message, buttonText, buttonHref, options = {}) => {
+    const { iconClass = 'bi-search', onAction = null, extraClass = '' } = options;
     const box = document.createElement('div');
-    box.className = 'state-box';
+    box.className = `state-box${extraClass ? ` ${extraClass}` : ''}`;
     box.innerHTML = `
-      <div class="state-icon">
-        <i class="bi bi-search"></i>
+      <div class="state-icon text-archive-muted">
+        <i class="bi ${escapeHtml(iconClass)}"></i>
       </div>
       <h3 class="mb-2">${escapeHtml(title)}</h3>
       <p class="text-archive-secondary mb-4">${escapeHtml(message)}</p>
@@ -250,7 +250,16 @@ const Components = (() => {
           ${escapeHtml(buttonText)}
         </a>
       ` : ''}
+      ${buttonText && !buttonHref ? `
+        <button type="button" class="btn btn-archive-primary btn-empty-action">
+          ${escapeHtml(buttonText)}
+        </button>
+      ` : ''}
     `;
+    if (onAction) {
+      const btn = box.querySelector('.btn-empty-action');
+      if (btn) btn.addEventListener('click', onAction);
+    }
     return box;
   };
 
@@ -261,6 +270,7 @@ const Components = (() => {
     stripGameTags,
     formatGameText,
     showToast,
+    bindCardActivation,
     createAgentCard,
     renderSkeletonCards,
     renderErrorState,

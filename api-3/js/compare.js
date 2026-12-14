@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // Render preview card for selected agent
-  const updateAgentPreview = (agent, container, selectElement) => {
+  const updateAgentPreview = (agent, container) => {
     if (!agent) {
       container.innerHTML = `
         <div class="text-archive-muted py-4">
@@ -67,12 +67,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         selectedAgent1 = null;
         agent1Select.value = '';
         Storage.removeFromCompare(agent.uuid);
-        updateAgentPreview(null, agent1Preview, agent1Select);
+        updateAgentPreview(null, agent1Preview);
       } else if (agent === selectedAgent2) {
         selectedAgent2 = null;
         agent2Select.value = '';
         Storage.removeFromCompare(agent.uuid);
-        updateAgentPreview(null, agent2Preview, agent2Select);
+        updateAgentPreview(null, agent2Preview);
       }
       checkComparisonState();
     });
@@ -96,6 +96,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         comparisonResultsSection.style.display = 'none';
       }
     }
+  };
+
+  const renderAbilityCell = (ab) => {
+    if (!ab) {
+      return '<span class="text-archive-muted fst-italic">No ability in this slot</span>';
+    }
+    return `
+      <div class="d-flex align-items-start gap-2 mb-2">
+        ${ab.displayIcon ? `<img src="${Components.escapeHtml(ab.displayIcon)}" alt="" style="width:28px; height:28px; object-fit:contain;" />` : ''}
+        <div>
+          <strong class="text-archive-red">${Components.escapeHtml(ab.displayName || 'Unknown')}</strong>
+          <small class="text-archive-muted ms-1">(${Components.escapeHtml(ab.slot || '')})</small>
+        </div>
+      </div>
+      <p class="text-archive-secondary small mb-0">${Components.formatGameText(ab.description || 'No description available.')}</p>
+    `;
   };
 
   // Render side-by-side comparison rows
@@ -122,33 +138,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ab2Slot = ab2 ? (ab2.slot || `Ability ${i + 1}`).toUpperCase() : '';
       const label = ab1Slot && ab2Slot && ab1Slot === ab2Slot ? ab1Slot : `ABILITY ${i + 1}`;
 
-      const ab1Content = ab1 ? `
-        <div class="d-flex align-items-start gap-2 mb-2">
-          ${ab1.displayIcon ? `<img src="${Components.escapeHtml(ab1.displayIcon)}" alt="" style="width:28px; height:28px; object-fit:contain;" />` : ''}
-          <div>
-            <strong class="text-archive-red">${Components.escapeHtml(ab1.displayName || 'Unknown')}</strong>
-            <small class="text-archive-muted ms-1">(${Components.escapeHtml(ab1.slot || '')})</small>
-          </div>
-        </div>
-        <p class="text-archive-secondary small mb-0">${Components.formatGameText(ab1.description || 'No description available.')}</p>
-      ` : '<span class="text-archive-muted fst-italic">No ability in this slot</span>';
-
-      const ab2Content = ab2 ? `
-        <div class="d-flex align-items-start gap-2 mb-2">
-          ${ab2.displayIcon ? `<img src="${Components.escapeHtml(ab2.displayIcon)}" alt="" style="width:28px; height:28px; object-fit:contain;" />` : ''}
-          <div>
-            <strong class="text-archive-red">${Components.escapeHtml(ab2.displayName || 'Unknown')}</strong>
-            <small class="text-archive-muted ms-1">(${Components.escapeHtml(ab2.slot || '')})</small>
-          </div>
-        </div>
-        <p class="text-archive-secondary small mb-0">${Components.formatGameText(ab2.description || 'No description available.')}</p>
-      ` : '<span class="text-archive-muted fst-italic">No ability in this slot</span>';
-
       abilityRowsHtml += `
         <tr>
           <th>${Components.escapeHtml(label)}</th>
-          <td>${ab1Content}</td>
-          <td>${ab2Content}</td>
+          <td>${renderAbilityCell(ab1)}</td>
+          <td>${renderAbilityCell(ab2)}</td>
         </tr>
       `;
     }
@@ -209,64 +203,49 @@ document.addEventListener('DOMContentLoaded', async () => {
       selectedAgent1 = allAgents.find(a => a.uuid === savedCompare[0]) || null;
       if (selectedAgent1) {
         agent1Select.value = selectedAgent1.uuid;
-        updateAgentPreview(selectedAgent1, agent1Preview, agent1Select);
+        updateAgentPreview(selectedAgent1, agent1Preview);
       }
     }
     if (savedCompare.length > 1) {
       selectedAgent2 = allAgents.find(a => a.uuid === savedCompare[1]) || null;
       if (selectedAgent2) {
         agent2Select.value = selectedAgent2.uuid;
-        updateAgentPreview(selectedAgent2, agent2Preview, agent2Select);
+        updateAgentPreview(selectedAgent2, agent2Preview);
       }
     }
 
     checkComparisonState();
   };
 
-  // Event handlers for dropdown changes
-  if (agent1Select) {
-    agent1Select.addEventListener('change', (e) => {
+  const bindSelectChange = (selectEl, previewEl, getCurrent, setCurrent, getOther) => {
+    if (!selectEl) return;
+    selectEl.addEventListener('change', (e) => {
       const uuid = e.target.value;
-      if (!uuid) {
-        if (selectedAgent1) Storage.removeFromCompare(selectedAgent1.uuid);
-        selectedAgent1 = null;
-        updateAgentPreview(null, agent1Preview, agent1Select);
-      } else if (selectedAgent2 && uuid === selectedAgent2.uuid) {
-        Components.showToast('Please select two different agents to compare.', 'SELECTION ERROR', true);
-        agent1Select.value = selectedAgent1 ? selectedAgent1.uuid : '';
-        return;
-      } else {
-        selectedAgent1 = allAgents.find(a => a.uuid === uuid);
-        if (selectedAgent1) {
-          Storage.addToCompare(selectedAgent1.uuid);
-          updateAgentPreview(selectedAgent1, agent1Preview, agent1Select);
-        }
-      }
-      checkComparisonState();
-    });
-  }
+      const current = getCurrent();
+      const other = getOther();
 
-  if (agent2Select) {
-    agent2Select.addEventListener('change', (e) => {
-      const uuid = e.target.value;
       if (!uuid) {
-        if (selectedAgent2) Storage.removeFromCompare(selectedAgent2.uuid);
-        selectedAgent2 = null;
-        updateAgentPreview(null, agent2Preview, agent2Select);
-      } else if (selectedAgent1 && uuid === selectedAgent1.uuid) {
+        if (current) Storage.removeFromCompare(current.uuid);
+        setCurrent(null);
+        updateAgentPreview(null, previewEl);
+      } else if (other && uuid === other.uuid) {
         Components.showToast('Please select two different agents to compare.', 'SELECTION ERROR', true);
-        agent2Select.value = selectedAgent2 ? selectedAgent2.uuid : '';
+        selectEl.value = current ? current.uuid : '';
         return;
       } else {
-        selectedAgent2 = allAgents.find(a => a.uuid === uuid);
-        if (selectedAgent2) {
-          Storage.addToCompare(selectedAgent2.uuid);
-          updateAgentPreview(selectedAgent2, agent2Preview, agent2Select);
+        const next = allAgents.find(a => a.uuid === uuid) || null;
+        setCurrent(next);
+        if (next) {
+          Storage.addToCompare(next.uuid);
+          updateAgentPreview(next, previewEl);
         }
       }
       checkComparisonState();
     });
-  }
+  };
+
+  bindSelectChange(agent1Select, agent1Preview, () => selectedAgent1, (v) => { selectedAgent1 = v; }, () => selectedAgent2);
+  bindSelectChange(agent2Select, agent2Preview, () => selectedAgent2, (v) => { selectedAgent2 = v; }, () => selectedAgent1);
 
   if (compareBtn) {
     compareBtn.addEventListener('click', () => {
@@ -283,8 +262,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       selectedAgent2 = null;
       agent1Select.value = '';
       agent2Select.value = '';
-      updateAgentPreview(null, agent1Preview, agent1Select);
-      updateAgentPreview(null, agent2Preview, agent2Select);
+      updateAgentPreview(null, agent1Preview);
+      updateAgentPreview(null, agent2Preview);
       checkComparisonState();
       Components.showToast('Comparison cleared.');
     });

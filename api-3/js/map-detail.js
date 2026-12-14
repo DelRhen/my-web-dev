@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Breadcrumbs & Hero Elements
   const breadcrumbMapName = document.getElementById('breadcrumbMapName');
-  const mapHeroName = document.getElementById('mapHeroName');
   const mapHeroTitle = document.getElementById('mapHeroTitle');
   const mapHeroDesc = document.getElementById('mapHeroDesc');
   const mapHeroBackdrop = document.getElementById('mapHeroBackdrop');
@@ -503,7 +502,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Breadcrumb & Hero Details
     if (breadcrumbMapName) breadcrumbMapName.textContent = currentMap.displayName;
-    if (mapHeroName) mapHeroName.textContent = currentMap.displayName;
     if (mapHeroTitle) mapHeroTitle.textContent = `EXPLORE ${currentMap.displayName.toUpperCase()}`;
     if (mapHeroDesc) {
       mapHeroDesc.textContent = currentMap.narrativeDescription || currentMap.tacticalDescription || 'Study the layout and discover important tactical areas of the battlefield.';

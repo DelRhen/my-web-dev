@@ -70,21 +70,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
 
     const card = col.querySelector('.map-card');
-    const navigateToMap = () => {
+    Components.bindCardActivation(card, () => {
       window.location.href = `map.html?uuid=${map.uuid}`;
-    };
-
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('a')) return;
-      navigateToMap();
-    });
-
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        navigateToMap();
-      }
-    });
+    }, 'a');
 
     return col;
   };
@@ -153,19 +141,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (filtered.length === 0) {
       mapsGrid.innerHTML = '';
       if (emptyStateContainer) {
-        emptyStateContainer.innerHTML = `
-          <div class="state-box my-5">
-            <div class="state-icon text-archive-muted">
-              <i class="bi bi-map"></i>
-            </div>
-            <h3 class="mb-2">NO MAPS FOUND</h3>
-            <p class="text-archive-secondary mb-4">No maps match your search. Try another map name or clear your filters.</p>
-            <button class="btn btn-archive-primary" id="resetMapSearchBtn">
-              <i class="bi bi-x-circle"></i> CLEAR SEARCH
-            </button>
-          </div>
-        `;
-        emptyStateContainer.querySelector('#resetMapSearchBtn').addEventListener('click', resetAllFilters);
+        emptyStateContainer.innerHTML = '';
+        emptyStateContainer.appendChild(
+          Components.renderEmptyState(
+            'NO MAPS FOUND',
+            'No maps match your search. Try another map name or clear your filters.',
+            'CLEAR SEARCH',
+            null,
+            { iconClass: 'bi-map', extraClass: 'my-5', onAction: resetAllFilters }
+          )
+        );
         emptyStateContainer.style.display = 'block';
       }
       return;
@@ -252,7 +237,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (emptyStateContainer) {
         emptyStateContainer.innerHTML = '';
         emptyStateContainer.appendChild(
-          Components.renderErrorState(res.error, () => loadMaps())
+          Components.renderErrorState(res.error, () => loadMaps(), 'UNABLE TO LOAD MAPS')
         );
         emptyStateContainer.style.display = 'block';
       }

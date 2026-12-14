@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (rotationPool.length === 0) return;
 
     let currentIndex = 0;
-    let rotationInterval = null;
 
     // Helper: update hero DOM for the given agent
     const showHeroAgent = (agent) => {
@@ -91,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     showHeroAgent(rotationPool[currentIndex]);
 
     // Start auto-rotation
-    rotationInterval = setInterval(advanceHero, 4000);
+    setInterval(advanceHero, 4000);
 
     // Click handlers always use currentIndex (not a stale closure)
     if (heroAgentImg) {

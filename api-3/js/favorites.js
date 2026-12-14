@@ -56,19 +56,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (favoritesGrid) favoritesGrid.innerHTML = '';
       if (emptyStateContainer) {
         emptyStateContainer.innerHTML = '';
-        const emptyBox = document.createElement('div');
-        emptyBox.className = 'state-box my-5';
-        emptyBox.innerHTML = `
-          <div class="state-icon text-archive-muted">
-            <i class="bi bi-heartbreak"></i>
-          </div>
-          <h3 class="mb-2">YOUR AGENT ARCHIVE IS EMPTY</h3>
-          <p class="text-archive-secondary mb-4">You haven't saved any agents yet. Explore the agent roster and bookmark your favorites.</p>
-          <a href="agents.html" class="btn btn-archive-primary">
-            <i class="bi bi-grid-fill me-1"></i> EXPLORE AGENTS
-          </a>
-        `;
-        emptyStateContainer.appendChild(emptyBox);
+        emptyStateContainer.appendChild(
+          Components.renderEmptyState(
+            'YOUR AGENT ARCHIVE IS EMPTY',
+            "You haven't saved any agents yet. Explore the agent roster and bookmark your favorites.",
+            'EXPLORE AGENTS',
+            'agents.html',
+            { iconClass: 'bi-heartbreak', extraClass: 'my-5' }
+          )
+        );
         emptyStateContainer.style.display = 'block';
       }
       return;
@@ -101,18 +97,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (cosmeticFavs.length === 0) {
       if (cosmeticsGrid) cosmeticsGrid.innerHTML = '';
       if (emptyCosmeticsContainer) {
-        emptyCosmeticsContainer.innerHTML = `
-          <div class="state-box my-5">
-            <div class="state-icon text-archive-muted">
-              <i class="bi bi-palette"></i>
-            </div>
-            <h3 class="mb-2">NO SAVED COSMETICS</h3>
-            <p class="text-archive-secondary mb-4">You haven't saved any player cards, sprays, weapon skins, or gun buddies yet.</p>
-            <a href="collections.html" class="btn btn-archive-primary">
-              <i class="bi bi-collection-fill me-1"></i> EXPLORE COLLECTIONS
-            </a>
-          </div>
-        `;
+        emptyCosmeticsContainer.innerHTML = '';
+        emptyCosmeticsContainer.appendChild(
+          Components.renderEmptyState(
+            'NO SAVED COSMETICS',
+            "You haven't saved any player cards, sprays, weapon skins, or gun buddies yet.",
+            'EXPLORE COLLECTIONS',
+            'collections.html',
+            { iconClass: 'bi-palette', extraClass: 'my-5' }
+          )
+        );
         emptyCosmeticsContainer.style.display = 'block';
       }
       return;
