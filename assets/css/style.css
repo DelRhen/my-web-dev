@@ -856,10 +856,20 @@ footer p {
 
 @media (max-width: 991.98px) {
   #mainNav {
+    top: auto !important;
+    bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     width: calc(100vw - 24px);
     max-width: 480px;
     border-radius: 24px;
     padding: 8px 14px;
+    transition: bottom 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  #mainNav.scrolled {
+    top: auto !important;
+    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   #mainNav .container {
@@ -868,9 +878,14 @@ footer p {
   }
 
   #mainNav .navbar-collapse {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--glass-border);
+    order: -1;
+    flex-basis: 100%;
+    margin-top: 0;
+    margin-bottom: 10px;
+    padding-top: 0;
+    padding-bottom: 10px;
+    border-top: none;
+    border-bottom: 1px solid var(--glass-border);
   }
 
   #mainNav .navbar-nav {
@@ -881,6 +896,14 @@ footer p {
   #mainNav .nav-link {
     border-radius: 12px;
     padding: 8px 12px;
+  }
+
+  #hero {
+    padding-top: var(--space-xl);
+  }
+
+  footer {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-title {
